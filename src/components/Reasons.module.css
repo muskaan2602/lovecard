@@ -1,0 +1,50 @@
+.section {
+  padding: 5rem 2rem;
+  text-align: center;
+  background: linear-gradient(180deg, #fdf6fb 0%, #ecdff8 100%);
+  position: relative; z-index: 1;
+}
+
+.section h2 {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  color: var(--rose);
+  margin-bottom: 3rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 2rem 1.5rem;
+  border: 2px solid var(--pink);
+  box-shadow: 0 4px 18px rgba(200, 130, 160, 0.12);
+  transition: transform 0.3s, box-shadow 0.3s;
+  animation: popIn 0.5s ease var(--delay) both;
+}
+
+.card:hover {
+  transform: translateY(-8px) rotate(1deg);
+  box-shadow: 0 14px 35px rgba(155, 114, 200, 0.2);
+}
+
+.icon { font-size: 2.5rem; margin-bottom: 1rem; }
+
+.card p {
+  font-size: 0.98rem;
+  color: var(--muted);
+  line-height: 1.65;
+  font-weight: 600;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(25px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

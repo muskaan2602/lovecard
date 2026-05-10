@@ -1,0 +1,23 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #f5eef8;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+:root {
+  --pink:     #f7c5d5;
+  --lavender: #ddd0f0;
+  --mint:     #c9edd8;
+  --peach:    #fddcc4;
+  --sky:      #c5dff7;
+  --yellow:   #fdf0c2;
+  --rose:     #d4607a;
+  --purple:   #8b5fbf;
+  --text:     #4a2d5a;
+  --muted:    #8a6a8a;
+  --cream:    #fffaf5;
+}

@@ -1,0 +1,83 @@
+.section {
+  padding: 5rem 2rem;
+  background: linear-gradient(135deg, #ecdff8 0%, #fde8f0 100%);
+  position: relative; z-index: 1;
+}
+
+.card {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.card h2 {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  color: var(--purple);
+  margin-bottom: 1rem;
+}
+
+.card > p {
+  font-size: 1.05rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 2rem;
+}
+
+.vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+
+.side { text-align: center; }
+
+.side span {
+  font-size: 3.8rem;
+  display: block;
+  animation: wobble 2s ease-in-out infinite;
+}
+
+.side p {
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-weight: 700;
+  margin-top: 0.4rem;
+}
+
+.vsLabel {
+  font-family: 'Pacifico', cursive;
+  font-size: 2rem;
+  color: var(--rose);
+}
+
+@keyframes wobble {
+  0%,100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+
+.makeUp {
+  background: white;
+  border-radius: 20px;
+  padding: 2rem;
+  margin-top: 2rem;
+  border: 2px solid var(--lavender);
+  box-shadow: 0 4px 18px rgba(155, 114, 200, 0.12);
+}
+
+.makeUp h3 {
+  font-family: 'Pacifico', cursive;
+  font-size: 1.5rem;
+  color: var(--rose);
+  margin-bottom: 0.8rem;
+}
+
+.makeUp p {
+  font-size: 1.02rem;
+  color: var(--muted);
+  line-height: 1.7;
+  font-weight: 600;
+}

@@ -1,0 +1,98 @@
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fde8f0 0%, #ecdff8 50%, #d8eef8 100%);
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 2rem;
+}
+
+.envelopeWrap {
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s;
+}
+.envelopeWrap:hover { transform: scale(1.06); }
+
+.flap {
+  width: 0; height: 0;
+  border-left: 80px solid transparent;
+  border-right: 80px solid transparent;
+  border-top: 60px solid #f2b8cc;
+}
+
+.envBody {
+  width: 160px; height: 110px;
+  background: linear-gradient(135deg, #f7c5d5, #ddd0f0);
+  border-radius: 0 0 12px 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+  box-shadow: 0 8px 28px rgba(200, 130, 160, 0.3);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { box-shadow: 0 8px 28px rgba(200,130,160,0.3); }
+  50%      { box-shadow: 0 12px 40px rgba(200,130,160,0.55); }
+}
+
+.hint {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--rose);
+  font-weight: 700;
+  animation: bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+.heroText {
+  animation: fadeIn 0.7s ease;
+}
+
+.heroText h1 {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  color: var(--rose);
+  margin-bottom: 1rem;
+}
+
+.heroText p {
+  font-size: 1.15rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.heroText button {
+  margin-top: 2rem;
+  padding: 0.8rem 2.2rem;
+  background: linear-gradient(135deg, var(--pink), var(--lavender));
+  color: var(--text);
+  border: none;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(155, 114, 200, 0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.heroText button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(155, 114, 200, 0.45);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

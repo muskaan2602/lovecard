@@ -1,0 +1,23 @@
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(135deg, #fde8f0, #ecdff8);
+  border-radius: 16px;
+  padding: 1rem 1.5rem;
+  text-align: center;
+}
+
+.num {
+  font-family: 'Pacifico', cursive;
+  font-size: 2.8rem;
+  color: var(--rose);
+  line-height: 1;
+}
+
+.label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
