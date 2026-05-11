@@ -11,7 +11,8 @@ import PageGallery  from './pages/PageGallery'
 import PageSecret   from './pages/PageSecret'
 import PageForever  from './pages/PageForever'
 
-const PAGES = [
+// Each spread has a Left and Right panel
+const SPREADS = [
   { id: 'cover',    Left: PageCover.Left,    Right: PageCover.Right },
   { id: 'meeting',  Left: PageMeeting.Left,  Right: PageMeeting.Right },
   { id: 'card',     Left: PageCard.Left,     Right: PageCard.Right },
@@ -24,7 +25,18 @@ const PAGES = [
   { id: 'forever',  Left: PageForever.Left,  Right: PageForever.Right },
 ]
 
-// Page turn sound using Web Audio API (no file needed)
+// On mobile each spread becomes 2 single pages: [Left, Right]
+function buildMobilePages(spreads) {
+  const pages = []
+  spreads.forEach(s => {
+    pages.push({ id: s.id + '-L', Component: s.Left,  side: 'left' })
+    pages.push({ id: s.id + '-R', Component: s.Right, side: 'right' })
+  })
+  return pages
+}
+
+const MOBILE_PAGES = buildMobilePages(SPREADS)
+
 function playPageTurn() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)()
@@ -44,26 +56,36 @@ function playPageTurn() {
   } catch (e) {}
 }
 
+function useIsMobile() {
+  const [mobile, setMobile] = useState(window.innerWidth <= 700)
+  useEffect(() => {
+    const handler = () => setMobile(window.innerWidth <= 700)
+    window.addEventListener('resize', handler)
+    return () => window.removeEventListener('resize', handler)
+  }, [])
+  return mobile
+}
+
 export default function Book() {
-  const [current,   setCurrent]   = useState(0)
+  const isMobile = useIsMobile()
+
+  // Desktop state (spread index)
+  const [spreadIdx,  setSpreadIdx]  = useState(0)
+  // Mobile state (single page index)
+  const [mobileIdx,  setMobileIdx]  = useState(0)
+
   const [flipping,  setFlipping]  = useState(false)
   const [direction, setDirection] = useState('next')
-  const [displayed, setDisplayed] = useState(0)
-  const [musicOn,   setMusicOn]   = useState(false)
+  const [displayed, setDisplayed] = useState({ spread: 0, mobile: 0 })
+
+  const [musicOn, setMusicOn] = useState(false)
   const audioRef = useRef(null)
 
-  // background music — soft lo-fi tone via Web Audio
-  useEffect(() => {
-    if (!musicOn) { audioRef.current?.pause(); return }
-    // Use a free royalty-free ambient track from a CDN
-    if (!audioRef.current) {
-      audioRef.current = new Audio('https://cdn.pixabay.com/audio/2022/10/16/audio_12a5a2a3e4.mp3')
-      audioRef.current.loop = true
-      audioRef.current.volume = 0.25
-    }
-    audioRef.current.play().catch(() => {})
-    return () => audioRef.current?.pause()
-  }, [musicOn])
+  const totalSpreads = SPREADS.length
+  const totalMobile  = MOBILE_PAGES.length
+
+  const current = isMobile ? mobileIdx  : spreadIdx
+  const total   = isMobile ? totalMobile : totalSpreads
 
   const goTo = (next) => {
     if (flipping || next === current) return
@@ -71,13 +93,18 @@ export default function Book() {
     setDirection(next > current ? 'next' : 'prev')
     setFlipping(true)
     setTimeout(() => {
-      setCurrent(next)
-      setDisplayed(next)
+      if (isMobile) {
+        setMobileIdx(next)
+        setDisplayed(d => ({ ...d, mobile: next }))
+      } else {
+        setSpreadIdx(next)
+        setDisplayed(d => ({ ...d, spread: next }))
+      }
       setFlipping(false)
     }, 650)
   }
 
-  const goNext = () => { if (current < PAGES.length - 1) goTo(current + 1) }
+  const goNext = () => { if (current < total - 1) goTo(current + 1) }
   const goPrev = () => { if (current > 0) goTo(current - 1) }
 
   useEffect(() => {
@@ -87,14 +114,60 @@ export default function Book() {
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [current, flipping])
+  }, [current, flipping, isMobile])
 
-  const { Left, Right } = PAGES[displayed]
+  useEffect(() => {
+    if (!musicOn) { audioRef.current?.pause(); return }
+    if (!audioRef.current) {
+      audioRef.current = new Audio('https://cdn.pixabay.com/audio/2022/10/16/audio_12a5a2a3e4.mp3')
+      audioRef.current.loop = true
+      audioRef.current.volume = 0.25
+    }
+    audioRef.current.play().catch(() => {})
+    return () => audioRef.current?.pause()
+  }, [musicOn])
 
+  // ── Mobile render ──
+  if (isMobile) {
+    const { Component, side } = MOBILE_PAGES[displayed.mobile]
+    return (
+      <div className={styles.scene}>
+        <button className={styles.musicBtn} onClick={() => setMusicOn(m => !m)}>
+          {musicOn ? '🎵' : '🔇'}
+        </button>
+
+        <div className={`${styles.mobilePage} ${flipping ? styles[direction] : ''}`}>
+          <div className={`${styles.mobileContent} ${side === 'left' ? styles.mobileLeft : styles.mobileRight}`}>
+            <Component />
+          </div>
+          <div className={styles.pageNum}>{displayed.mobile + 1} / {totalMobile}</div>
+          <div className={styles.cornerFold} />
+        </div>
+
+        <div className={styles.nav}>
+          <button className={`${styles.navBtn} ${current === 0 ? styles.disabled : ''}`}
+            onClick={goPrev} disabled={current === 0}>← prev</button>
+          <div className={styles.dots}>
+            {MOBILE_PAGES.map((_, i) => (
+              <button key={i}
+                className={`${styles.dot} ${i === current ? styles.activeDot : ''}`}
+                onClick={() => goTo(i)} />
+            ))}
+          </div>
+          <button className={`${styles.navBtn} ${current === total - 1 ? styles.disabled : ''}`}
+            onClick={goNext} disabled={current === total - 1}>next →</button>
+        </div>
+
+        <p className={styles.hint}>← → arrow keys or buttons to flip</p>
+      </div>
+    )
+  }
+
+  // ── Desktop render ──
+  const { Left, Right } = SPREADS[displayed.spread]
   return (
     <div className={styles.scene}>
-      {/* Music toggle */}
-      <button className={styles.musicBtn} onClick={() => setMusicOn(m => !m)} title="toggle music">
+      <button className={styles.musicBtn} onClick={() => setMusicOn(m => !m)}>
         {musicOn ? '🎵' : '🔇'}
       </button>
 
@@ -104,7 +177,7 @@ export default function Book() {
         </div>
         <div className={styles.rightPage}>
           <div className={styles.pageContent}><Right /></div>
-          <div className={styles.pageNum}>{current + 1} / {PAGES.length}</div>
+          <div className={styles.pageNum}>{displayed.spread + 1} / {totalSpreads}</div>
           <div className={styles.cornerFold} />
         </div>
       </div>
@@ -112,17 +185,15 @@ export default function Book() {
       <div className={styles.nav}>
         <button className={`${styles.navBtn} ${current === 0 ? styles.disabled : ''}`}
           onClick={goPrev} disabled={current === 0}>← prev</button>
-
         <div className={styles.dots}>
-          {PAGES.map((_, i) => (
+          {SPREADS.map((_, i) => (
             <button key={i}
               className={`${styles.dot} ${i === current ? styles.activeDot : ''}`}
               onClick={() => goTo(i)} />
           ))}
         </div>
-
-        <button className={`${styles.navBtn} ${current === PAGES.length - 1 ? styles.disabled : ''}`}
-          onClick={goNext} disabled={current === PAGES.length - 1}>next →</button>
+        <button className={`${styles.navBtn} ${current === total - 1 ? styles.disabled : ''}`}
+          onClick={goNext} disabled={current === total - 1}>next →</button>
       </div>
 
       <p className={styles.hint}>← → arrow keys or buttons to flip pages</p>
